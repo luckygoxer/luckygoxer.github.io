@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+    <title>Game Controller</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            background: #222;
+        }
+
+        button {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: none;
+            padding: 0;
+            background: transparent;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .heart {
+            margin-top: 50px;
+            width: 70px;
+            height: 70px;
+            background-color: #E3001B;
+            -webkit-mask: var(--sprite) center / contain no-repeat;
+            mask: var(--sprite) center / contain no-repeat;
+        }
+
+        .left,
+        .right {
+            width: 100px;
+            height: 100px;
+            background-color: #38A13A;
+            -webkit-mask: var(--sprite) center / contain no-repeat;
+            mask: var(--sprite) center / contain no-repeat;
+        }
+
+        .fire {
+            width: 100px;
+            height: 100px;
+            background-color: #D45A00;
+            -webkit-mask: var(--sprite) center / contain no-repeat;
+            mask: var(--sprite) center / contain no-repeat;
+        }
+
+        .special {
+            width: 100px;
+            height: 100px;
+            background-color: #FF0201;
+            -webkit-mask: var(--sprite) center / contain no-repeat;
+            mask: var(--sprite) center / contain no-repeat;
+        }
+
+        .lightup {
+            width: 100px;
+            height: 100px;
+            background-color: #FEED01;
+            -webkit-mask: var(--sprite) center / contain no-repeat;
+            mask: var(--sprite) center / contain no-repeat;
+            pointer-events: auto;
+        }
+
+        .buttons {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .buttons ul {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            gap: 10px;
+        }
+
+        .buttons ul li {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .middle {
+            margin-top: 20vh;
+        }
+
+        .end,
+        .endL {
+            width: 50%;
+            justify-content: flex-start;
+            padding: 0 0 0 0;
+        }
+
+        .end {
+            justify-content: flex-end;
+            padding: 0 0 0 20px;
+        }
+
+        .end ul,
+        .endL ul {
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .endL ul {
+            align-items: flex-end;
+            margin-bottom: 20vh;
+        }
+        
+        .down {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hide {
+            display: none !important;
+        }
+
+        .wings {
+            background-color: #eea1cb;
+            -webkit-mask-image: var(--sprite);
+            mask-image: var(--sprite);
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+        }
+
+        .base {
+
+            background-color: #eea1cb;
+            -webkit-mask-image: var(--sprite);
+            mask-image: var(--sprite);
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+        }
+
+        .thrust {
+            background-color: #eea1cb;
+            -webkit-mask-image: var(--sprite);
+            mask-image: var(--sprite);
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+        }
+
+        .BI {
+            transform: translateY(225px);
+        }
+
+        .W {
+            transform: translateY(0px);
+        }
+
+        .WM {
+            transform: scaleX(-1) translateX(0);
+        }
+
+        .TLI {
+            transform: translateY(-225px);
+        }
+
+        .TRI {
+            transform: scaleX(-1) translateY(-225px);
+        }
+
+        .sprite-stack {
+            position: relative;
+            width: 150px;
+            height: 225px;
+        }
+
+        .basic {
+            position: absolute;
+            inset: 0;
+        }
+
+        .bottomRow {
+            width: 100%;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 20%;
+            padding: 0 10px 0 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            color: white;
+            font-size: xx-large;
+            margin-top: 10vh;
+            padding: 8vh;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="buttons hide middle notactive"><h1>You are waiting to join <b>Sola Aether</b>!</h1></div>
+
+    <div class="buttons hide">
+        <ul>
+            <li id="heart">
+                <div class="heart l1 hide" style="--sprite: url('./UI/Heart.png')"></div>
+            </li>
+            <li id="heart">
+                <div class="heart l2 hide" style="--sprite: url('./UI/Heart.png')"></div>
+            </li>
+            <li id="heart">
+                <div class="heart l3 hide" style="--sprite: url('./UI/Heart.png')"></div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="buttons middle hide">
+        <ul>
+            <li><button id="left">
+                    <div class="left" style="--sprite: url('./UI/Leftbutton.png')"></div>
+                </button></li>
+            <li><button id="fire">
+                    <div class="fire" style="--sprite: url('./UI/Shootbutton(Orange).png')"></div>
+                </button></li>
+            <li><button id="right">
+                    <div class="right" style="--sprite: url('./UI/Rightbutton.png')"></div>
+                </button></li>
+        </ul>
+    </div>
+<div class="bottomRow">
+    <div class="buttons endL hide">
+            <ul>
+                <li>
+                    <div class="sprite-stack">
+                        <div class="basic base hide BI imgBaseGroup1" style="--sprite: url('./resources/Base1.png')"></div>
+                        <div class="basic base hide BI imgBaseGroup2" style="--sprite: url('./resources/Base2.png')"></div>
+                        <div class="basic base hide BI imgBaseGroup3" style="--sprite: url('./resources/Base3.png')"></div>
+                        <div class="basic base hide BI imgBaseGroup4" style="--sprite: url('./resources/Base4.png')"></div>
+                        <div class="basic base hide BI imgBaseGroup5" style="--sprite: url('./resources/Base5.png')"></div>
+                        <div class="basic base hide BI imgBaseGroup6" style="--sprite: url('./resources/Base6.png')"></div>
+                        <div class="basic base hide BI imgBaseGroup7" style="--sprite: url('./resources/Base7.png')"></div>
+                        <div class="basic base hide BI imgBaseGroup8" style="--sprite: url('./resources/Base8.png')"></div>
+                    </div>
+                </li>
+                <li>
+                    <div class="sprite-stack">
+                        <div class="basic wings hide W imgWingsGroup1" style="--sprite: url('./resources/Wing1.png')"></div>
+                        <div class="basic wings hide W imgWingsGroup2" style="--sprite: url('./resources/Wing2.png')"></div>
+                        <div class="basic wings hide W imgWingsGroup3" style="--sprite: url('./resources/Wing3.png')"></div>
+                        <div class="basic wings hide W imgWingsGroup4" style="--sprite: url('./resources/Wing4.png')"></div>
+                        <div class="basic wings hide W imgWingsGroup5" style="--sprite: url('./resources/Wing5.png')"></div>
+                        <div class="basic wings hide W imgWingsGroup6" style="--sprite: url('./resources/Wing6.png')"></div>
+                        <div class="basic wings hide W imgWingsGroup7" style="--sprite: url('./resources/Wing7.png')"></div>
+                        <div class="basic wings hide W imgWingsGroup8" style="--sprite: url('./resources/Wing8.png')"></div>
+
+                        <div class="basic wings hide WM imgWingsGroup1" style="--sprite: url('./resources/Wing1.png')"></div>
+                        <div class="basic wings hide WM imgWingsGroup2" style="--sprite: url('./resources/Wing2.png')"></div>
+                        <div class="basic wings hide WM imgWingsGroup3" style="--sprite: url('./resources/Wing3.png')"></div>
+                        <div class="basic wings hide WM imgWingsGroup4" style="--sprite: url('./resources/Wing4.png')"></div>
+                        <div class="basic wings hide WM imgWingsGroup5" style="--sprite: url('./resources/Wing5.png')"></div>
+                        <div class="basic wings hide WM imgWingsGroup6" style="--sprite: url('./resources/Wing6.png')"></div>
+                        <div class="basic wings hide WM imgWingsGroup7" style="--sprite: url('./resources/Wing7.png')"></div>
+                        <div class="basic wings hide WM imgWingsGroup8" style="--sprite: url('./resources/Wing8.png')"></div>
+                    </div>
+                </li>
+                <li>
+                    <div class="sprite-stack">
+                        <div class="basic thrust hide TLI imgThrustGroup1" style="--sprite: url('./resources/Thrust1.png')"></div>
+                        <div class="basic thrust hide TLI imgThrustGroup2" style="--sprite: url('./resources/Thrust2.png')"></div>
+                        <div class="basic thrust hide TLI imgThrustGroup3" style="--sprite: url('./resources/Thrust3.png')"></div>
+                        <div class="basic thrust hide TLI imgThrustGroup4" style="--sprite: url('./resources/Thrust4.png')"></div>
+                        <div class="basic thrust hide TLI imgThrustGroup5" style="--sprite: url('./resources/Thrust5.png')"></div>
+                        <div class="basic thrust hide TLI imgThrustGroup6" style="--sprite: url('./resources/Thrust6.png')"></div>
+                        <div class="basic thrust hide TLI imgThrustGroup7" style="--sprite: url('./resources/Thrust7.png')"></div>
+                        <div class="basic thrust hide TLI imgThrustGroup8" style="--sprite: url('./resources/Thrust8.png')"></div>
+
+                        <div class="basic thrust hide TRI imgThrustGroup1" style="--sprite: url('./resources/Thrust1.png')"></div>
+                        <div class="basic thrust hide TRI imgThrustGroup2" style="--sprite: url('./resources/Thrust2.png')"></div>
+                        <div class="basic thrust hide TRI imgThrustGroup3" style="--sprite: url('./resources/Thrust3.png')"></div>
+                        <div class="basic thrust hide TRI imgThrustGroup4" style="--sprite: url('./resources/Thrust4.png')"></div>
+                        <div class="basic thrust hide TRI imgThrustGroup5" style="--sprite: url('./resources/Thrust5.png')"></div>
+                        <div class="basic thrust hide TRI imgThrustGroup6" style="--sprite: url('./resources/Thrust6.png')"></div>
+                        <div class="basic thrust hide TRI imgThrustGroup7" style="--sprite: url('./resources/Thrust7.png')"></div>
+                        <div class="basic thrust hide TRI imgThrustGroup8" style="--sprite: url('./resources/Thrust8.png')"></div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+    <div class="buttons end hide">
+        <ul>
+            <li class="down hide"><button id="special"><div class="special" style="--sprite: url('./UI/Special1(Red).png')"></div></button></li>
+            <!-- <li class="down"><button id="special"><div class="special" style="--sprite: url('./UI/Special2(Red).png')"></div></button></li>  -->
+            <li class="down"><button id="lightup"><div class="lightup" style="--sprite: url('./UI/Lightup(Yellow).png')"></div></button></li>
+        </ul>
+    </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const storedUserID = localStorage.getItem('userID');
+        const storedID = localStorage.getItem('id');
+        const socket = io();
+        console.log(localStorage.getItem('userID'));
+
+        if (storedUserID) {
+            socket.emit('rejoin', {userID: storedUserID, id: storedID});
+
+            socket.on('confirmed', (data) => {
+                if (data.success) {
+                    console.log('Session restored:', data.userID);
+                } else {
+                    // Session invalid, clear storage
+                    localStorage.removeItem('userID');
+                }
+            });
+
+            socket.on('error', (data) => {
+                console.error(data.message);
+                localStorage.removeItem('userID');
+            });
+        }
+        const colorPalette = ["#eea1cb", "#e6679c", "#e1007a", "#ff0201", "#e3001b", "#e87058", "#d45a00", "#f5d087",
+            "#feed01", "#fef279", "#3fac67", "#38a13a", "#2d6f22", "#49b6e3", "#4e75bf", "#0154b1"];
+        function setCorrectSpaceship(){
+                var currentB = localStorage.getItem('pB');
+                var currentW = localStorage.getItem('pW');
+                var currentT = localStorage.getItem('pT');
+                var Bcolor = localStorage.getItem('cB');
+                var Wcolor = localStorage.getItem('cW');
+                var Tcolor = localStorage.getItem('cT');
+
+                Array.from(document.getElementsByClassName("imgBaseGroup" + currentB))
+                    .forEach((element) => {
+                        element.classList.toggle("hide")
+                        element.style.backgroundColor = colorPalette[Bcolor];
+                    });
+                Array.from(document.getElementsByClassName("imgWingsGroup" + currentW))
+                    .forEach((element) => {
+                        element.classList.toggle("hide")
+                        element.style.backgroundColor = colorPalette[Wcolor];
+                    });
+                Array.from(document.getElementsByClassName("imgThrustGroup" + currentT))
+                    .forEach((element) => {
+                        element.classList.toggle("hide")
+                        element.style.backgroundColor = colorPalette[Tcolor];
+                    });
+        }
+        setCorrectSpaceship();
+
+        function send(action) {
+            socket.emit('input', action);
+        }
+
+        let moveInterval = null;
+
+        function startMove(dir) {
+            stopMove();
+            send(dir);                      // fire once immediately
+            moveInterval = setInterval(() => send(dir), 25);  // repeat while held
+        }
+
+        const pingInterval = setInterval(() => {
+            socket.emit('ping', performance.now());
+        }, 5000);
+
+        socket.on('pong', (sentAt) => {
+            const rtt = Math.round(performance.now() - sentAt);
+            console.log(`[latency] browser↔server RTT: ${rtt} ms`);
+        })
+
+        function stopMove() {
+            clearInterval(moveInterval);
+            moveInterval = null;
+            console.log("stopped");
+
+        }
+
+        socket.on('disconnect', (r) => console.log(`CLIENT disconnect reason=${r} active=${socket.active}`));
+
+        function initController() {
+            var elements = document.getElementsByClassName("heart");
+            Array.from(elements).forEach((element) =>
+                element.classList.toggle("hide", false)
+            );
+
+            Array.from(document.getElementsByClassName("notactive"))
+                .forEach((element) => element.classList.toggle("hide"));
+        }
+
+        initController();
+
+        var health = 3;
+        socket.on('damaging', () => {
+            console.log('took damage');  
+            navigator.vibrate?.(200);           
+
+            Array.from(document.getElementsByClassName("l" + health))
+                .forEach((element) => element.classList.toggle("hide"));
+            health -= 1;
+            console.log('health: ' + health);
+            if(health <= 0)
+            {
+                navigator.vibrate?.([100, 50, 100, 50, 300]);
+                window.location.href = '/';
+            }
+        });
+
+        socket.on('activate', () => {
+            Array.from(document.getElementsByClassName("buttons"))
+                .forEach((element) => element.classList.toggle("hide"));
+        });
+
+        document.getElementById('left').addEventListener('touchstart', (e) => {e.preventDefault(); startMove(0);});
+        document.getElementById('left').addEventListener('touchend', stopMove);
+
+        document.getElementById('right').addEventListener('touchstart', (e) => {e.preventDefault(); startMove(1);});
+        document.getElementById('right').addEventListener('touchend', stopMove);
+
+        document.getElementById('fire').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const audio = new Audio('./resources/laserShoot.wav');
+            audio.play().catch(console.error);
+            send(2);
+        });
+
+        document.getElementById('lightup').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const audio = new Audio('./resources/laserShoot.wav');
+            audio.play().catch(console.error);
+            send(3);
+        });
+    </script>
+</body>
+
+</html>
