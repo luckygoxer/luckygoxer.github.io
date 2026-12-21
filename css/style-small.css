@@ -43,6 +43,23 @@ main section article{
 	margin: 0px 20px 18px 20px;
 }
 
+main section article figure.process-picture {
+    float: right;
+    width: 45%;
+    max-width: 45%;
+    margin: 0 10px 0px 10px;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+main section article figure.process-picture img {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+}
+
 aside article{
 	width: calc(100vw - 80px);
 }
