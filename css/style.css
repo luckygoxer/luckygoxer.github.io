@@ -146,12 +146,10 @@ aside{
 	flex-basis: 19vw;
 }
 
-
 aside.bigheader article.border {
 	max-height: 499;   /* fixed height */
 	overflow-y: auto;    /* adds scrollbar inside */
 	overflow-x: hidden;     /* disable horizontal scrollbar */
-	margin-right: 20px;  /* small padding so scrollbar doesn't overlap text */
 }
 
 aside article{

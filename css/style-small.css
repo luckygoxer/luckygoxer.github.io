@@ -137,6 +137,7 @@ img.linkimg{
 .smallsmall{
 	align-items: center;
 	max-width: calc(100vw - 80px);
+	max-height: calc(100vw - 80px);
 }
 
 .smallsmall2{
